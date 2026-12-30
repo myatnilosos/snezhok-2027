@@ -23,7 +23,12 @@ function fireworks(){return '<div class="fire">'+Array.from({length:72},(_,i)=>`
 const fragment=location.hash.slice(1),letters='абвгдежзийклмнопрстуфхцчшщъыьэюя',symbols='abcdefghijklmnopqrstuvwxyz012345'
 const kids=/^[a-z0-5]{1,14}(\.[a-z0-5]{1,14}){7}$/.test(fragment)?fragment.split('.').map(w=>[...w].map((c,i)=>i?letters[symbols.indexOf(c)]:letters[symbols.indexOf(c)].toUpperCase()).join('')):[]
 const pair=i=>kids.length?pairs[i].map(index=>kids[index]).join(' и '):'Пара № '+(i+1)
-let step=0;try{step=Number(localStorage.getItem(key))||0}catch{}
+let step=0
+try{
+ const saved=Number(localStorage.getItem(key))
+ if(Number.isInteger(saved)&&saved>0&&saved<50) step=saved
+ else if(saved===50) localStorage.removeItem(key)
+}catch{}
 let round=0
 function quizCard(q,title,task){
 let [word,...options]=q[round],offset=(round*2+q.length)%3
@@ -58,7 +63,7 @@ setTimeout(()=>{if(track===mix){track=null;mix.disconnect();button.textContent='
 }catch{track=null;button.textContent='Включить музыку'}
 }
 const btn=(t,a='next()',c='')=>`<button class="${c}" onclick="${a}">${t}</button>`
-function go(n){step=n;try{localStorage.setItem(key,n)}catch{}render();scrollTo(0,0)}
+function go(n){step=n;try{if(n===50)localStorage.removeItem(key);else localStorage.setItem(key,n)}catch{}render();scrollTo(0,0)}
 function next(){go(step+1)}
 function grid(n){let a=Array(16).fill('');route.slice(0,n).forEach(r=>a[r[6]-1]=r[7]);return [a.slice(0,8),a.slice(8)].map((s,j)=>'<div class="grid">'+s.map((l,i)=>l?'<b>'+l+'</b>':'<b class="empty">'+(i+1+j*8)+'</b>').join('')+'</div>').join('')}
 function check(e){e.preventDefault();let x=e.target.elements[0].value.toUpperCase().replace(/[^А-ЯЁ0-9]/g,'');if(x===(step===49?'НОВЫЙГОДНАСТУПИЛ':route[(step-1)/3][0])){const win=step===49;next();if(win)music()}else document.querySelector('#msg').textContent=step===49?'Попробуйте ещё раз.':'Код не подошёл.'}
